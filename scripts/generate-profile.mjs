@@ -205,35 +205,35 @@ function buildHeroGalaxySvg(data) {
     bgStars.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#c9d6ff" opacity="${op}"/>`);
   }
 
-  // Spiral galaxy stardust (2 arms, tilted ellipse perspective)
+  // Spiral galaxy stardust in circular local coords around (0, 0)
+  // Wrapped in translate(cx, cy) scale(1, 0.62) + continuous SMIL rotation so it orbits cleanly in perspective
   const spiralDots = [];
   for (let arm = 0; arm < 2; arm++) {
     const armOffset = arm * Math.PI;
-    for (let i = 0; i < 85; i++) {
-      const t = i / 85;
+    for (let i = 0; i < 95; i++) {
+      const t = i / 95;
       const angle = armOffset + t * Math.PI * 3.1 + (rand() - 0.5) * 0.45;
       const radius = 14 + Math.pow(t, 1.15) * 155;
       const spread = (rand() - 0.5) * (8 + t * 24);
-      const x = cx + Math.cos(angle) * (radius + spread);
-      const y = cy + Math.sin(angle) * (radius * 0.62 + spread * 0.6);
-      if (x < 260 || x > width - 16 || y < 16 || y > height - 16) continue;
-      const r = (rand() * 1.35 + 0.45).toFixed(2);
+      const x = Math.cos(angle) * (radius + spread);
+      const y = Math.sin(angle) * (radius + spread);
+      const r = (rand() * 1.4 + 0.5).toFixed(2);
       const color = arm === 0 ? '#7c83ff' : '#56d4dd';
-      const op = ((1 - t * 0.65) * (rand() * 0.65 + 0.25)).toFixed(2);
+      const op = ((1 - t * 0.62) * (rand() * 0.65 + 0.25)).toFixed(2);
       spiralDots.push(
         `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" opacity="${op}"/>`
       );
     }
   }
 
-  // Real repository stars plotted along the spiral arms
+  // Real repository stars plotted along the spiral arms in local circular coords
   const repoStars = data.repos.slice(0, 24).map((repo, idx) => {
     const armOffset = (idx % 2) * Math.PI;
     const t = (idx + 1) / (Math.min(data.repos.length, 24) + 1);
     const angle = armOffset + t * Math.PI * 2.8;
     const radius = 30 + t * 125;
-    const x = cx + Math.cos(angle) * radius;
-    const y = cy + Math.sin(angle) * radius * 0.62;
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius;
     const size = Math.min(5.2, 2.2 + Math.log2((repo.stargazers_count || 0) + 1) * 1.1);
     const [c1] = LANG_COLORS[repo.language] || DEFAULT_LANG_GRADIENT;
     return `
@@ -282,15 +282,21 @@ function buildHeroGalaxySvg(data) {
     <rect width="${width}" height="${height}" fill="url(#auroraBottom)"/>
 
     ${bgStars.join('\n    ')}
-    ${spiralDots.join('\n    ')}
+
+    <!-- Rotating Spiral Galaxy in Tilted Perspective -->
+    <g transform="translate(${cx}, ${cy}) scale(1, 0.62)">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="80s" repeatCount="indefinite"/>
+        ${spiralDots.join('\n        ')}
+        ${repoStars.join('\n        ')}
+      </g>
+    </g>
 
     <!-- Galaxy Core -->
     <ellipse cx="${cx}" cy="${cy}" rx="46" ry="20" fill="none" stroke="#7c83ff" stroke-opacity="0.22" stroke-width="1"/>
     <ellipse cx="${cx}" cy="${cy}" rx="28" ry="12" fill="none" stroke="#9aa8ff" stroke-opacity="0.32" stroke-width="1"/>
     <circle cx="${cx}" cy="${cy}" r="52" fill="url(#coreGlow)"/>
     <circle cx="${cx}" cy="${cy}" r="4.5" fill="#ffffff"/>
-
-    ${repoStars.join('\n    ')}
 
     <!-- Left Content -->
     <text x="38" y="54" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="2.2">GALÁXIA DE REPOSITÓRIOS</text>
