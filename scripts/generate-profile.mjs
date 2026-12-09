@@ -1,0 +1,627 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+const CONFIG = {
+  username: process.env.GITHUB_USERNAME || 'ummcosmico',
+  displayName: 'Marcos Portela',
+  subtitle: 'Desenvolvedor Júnior',
+  linkedinUrl: 'https://www.linkedin.com/in/marcos-portela-984939246/',
+  githubUrl: 'https://github.com/ummcosmico',
+  token: process.env.GITHUB_TOKEN || '',
+  maxFeaturedRepos: 4,
+  maxLanguages: 6,
+};
+
+const LANG_COLORS = {
+  TypeScript: ['#6378ff', '#9aa8ff'],
+  JavaScript: ['#f7df1e', '#ffe97d'],
+  Python: ['#4b8bbe', '#7cc6fe'],
+  HTML: ['#e34c26', '#ff8566'],
+  CSS: ['#563d7c', '#9d7cd8'],
+  SCSS: ['#c6538c', '#f08bb8'],
+  Java: ['#b07219', '#e3a857'],
+  'C#': ['#178600', '#5fd35f'],
+  'C++': ['#f34b7d', '#ff8fb1'],
+  C: ['#555555', '#9aa4c8'],
+  Go: ['#00add8', '#66e0ff'],
+  Rust: ['#dea584', '#f5cba7'],
+  PHP: ['#4f5d95', '#8b99d6'],
+  SQL: ['#e38c00', '#ffb84d'],
+  Shell: ['#89e051', '#c1f59e'],
+  Vue: ['#41b883', '#7fe3b6'],
+  Dart: ['#00b4ab', '#64ede5'],
+  Kotlin: ['#a97bff', '#d1b8ff'],
+  Swift: ['#f05138', '#ff907d'],
+};
+
+const DEFAULT_LANG_GRADIENT = ['#7c83ff', '#56d4dd'];
+
+function escapeXml(str = '') {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;');
+}
+
+function truncate(str = '', max = 72) {
+  if (!str) return '';
+  return str.length > max ? `${str.slice(0, max - 1).trim()}…` : str;
+}
+
+function wrapLines(text = '', maxChars = 40, maxLines = 2) {
+  const words = String(text).trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return ['Sem descrição cadastrada.'];
+  const lines = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+      if (lines.length === maxLines - 1) break;
+    }
+  }
+  if (current && lines.length < maxLines) {
+    lines.push(truncate(current, maxChars));
+  }
+  if (lines.length === maxLines) {
+    const joined = words.join(' ');
+    if (joined.length > lines.join(' ').length) {
+      lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars - 1) + '…';
+    }
+  }
+  return lines;
+}
+
+function formatRelativeDate(isoDate) {
+  if (!isoDate) return 'sem data';
+  const diffMs = Date.now() - new Date(isoDate).getTime();
+  const days = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+  if (days === 0) return 'atualizado hoje';
+  if (days === 1) return 'atualizado ontem';
+  if (days < 30) return `atualizado há ${days} dias`;
+  const months = Math.floor(days / 30);
+  if (months === 1) return 'atualizado há 1 mês';
+  if (months < 12) return `atualizado há ${months} meses`;
+  const years = Math.floor(months / 12);
+  return years === 1 ? 'atualizado há 1 ano' : `atualizado há ${years} anos`;
+}
+
+async function githubFetch(url) {
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'ummcosmico-profile-generator',
+  };
+  if (CONFIG.token) {
+    headers.Authorization = `Bearer ${CONFIG.token}`;
+  }
+  const res = await fetch(url, { headers });
+  if (!res.ok) {
+    throw new Error(`GitHub API ${res.status} for ${url}`);
+  }
+  return res.json();
+}
+
+async function collectGitHubData() {
+  try {
+    const user = await githubFetch(`https://api.github.com/users/${CONFIG.username}`);
+    const reposRaw = await githubFetch(
+      `https://api.github.com/users/${CONFIG.username}/repos?per_page=100&sort=updated&type=owner`
+    );
+
+    // Filter out forks and the special profile repo itself
+    const repos = reposRaw.filter(
+      (r) => !r.fork && r.name.toLowerCase() !== CONFIG.username.toLowerCase()
+    );
+
+    const totalStars = repos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0);
+
+    // Fetch per-repo language bytes so the stack updates accurately across all projects
+    const languageTotals = {};
+    for (const repo of repos) {
+      try {
+        const langs = await githubFetch(repo.languages_url);
+        for (const [lang, bytes] of Object.entries(langs)) {
+          languageTotals[lang] = (languageTotals[lang] || 0) + bytes;
+        }
+      } catch {
+        if (repo.language) {
+          languageTotals[repo.language] = (languageTotals[repo.language] || 0) + 1000;
+        }
+      }
+    }
+
+    const totalBytes = Object.values(languageTotals).reduce((a, b) => a + b, 0);
+    const languages = Object.entries(languageTotals)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, CONFIG.maxLanguages)
+      .map(([name, bytes]) => ({
+        name,
+        bytes,
+        percent: totalBytes > 0 ? Math.max(1, Math.round((bytes / totalBytes) * 100)) : 0,
+      }));
+
+    // Sort featured repos by stars, then recent updates
+    const featuredRepos = [...repos]
+      .sort((a, b) => {
+        if (b.stargazers_count !== a.stargazers_count) {
+          return b.stargazers_count - a.stargazers_count;
+        }
+        return new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime();
+      })
+      .slice(0, CONFIG.maxFeaturedRepos);
+
+    return {
+      followers: user.followers || 0,
+      publicRepos: repos.length,
+      totalStars,
+      repos,
+      featuredRepos,
+      languages,
+      fetchedAt: new Date().toISOString(),
+    };
+  } catch (err) {
+    console.warn(`Aviso: não foi possível consultar a API do GitHub (${err.message}). Usando estado inicial.`);
+    return {
+      followers: 0,
+      publicRepos: 0,
+      totalStars: 0,
+      repos: [],
+      featuredRepos: [],
+      languages: [],
+      fetchedAt: new Date().toISOString(),
+    };
+  }
+}
+
+function seededRandom(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function buildHeroGalaxySvg(data) {
+  const width = 840;
+  const height = 320;
+  const cx = 575;
+  const cy = 165;
+  const rand = seededRandom(4207);
+
+  // Background ambient stars
+  const bgStars = [];
+  for (let i = 0; i < 95; i++) {
+    const x = Math.round(rand() * (width - 24) + 12);
+    const y = Math.round(rand() * (height - 24) + 12);
+    const r = (rand() * 1.1 + 0.35).toFixed(2);
+    const op = (rand() * 0.55 + 0.12).toFixed(2);
+    bgStars.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#c9d6ff" opacity="${op}"/>`);
+  }
+
+  // Spiral galaxy stardust (2 arms, tilted ellipse perspective)
+  const spiralDots = [];
+  for (let arm = 0; arm < 2; arm++) {
+    const armOffset = arm * Math.PI;
+    for (let i = 0; i < 85; i++) {
+      const t = i / 85;
+      const angle = armOffset + t * Math.PI * 3.1 + (rand() - 0.5) * 0.45;
+      const radius = 14 + Math.pow(t, 1.15) * 155;
+      const spread = (rand() - 0.5) * (8 + t * 24);
+      const x = cx + Math.cos(angle) * (radius + spread);
+      const y = cy + Math.sin(angle) * (radius * 0.62 + spread * 0.6);
+      if (x < 260 || x > width - 16 || y < 16 || y > height - 16) continue;
+      const r = (rand() * 1.35 + 0.45).toFixed(2);
+      const color = arm === 0 ? '#7c83ff' : '#56d4dd';
+      const op = ((1 - t * 0.65) * (rand() * 0.65 + 0.25)).toFixed(2);
+      spiralDots.push(
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" opacity="${op}"/>`
+      );
+    }
+  }
+
+  // Real repository stars plotted along the spiral arms
+  const repoStars = data.repos.slice(0, 24).map((repo, idx) => {
+    const armOffset = (idx % 2) * Math.PI;
+    const t = (idx + 1) / (Math.min(data.repos.length, 24) + 1);
+    const angle = armOffset + t * Math.PI * 2.8;
+    const radius = 30 + t * 125;
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius * 0.62;
+    const size = Math.min(5.2, 2.2 + Math.log2((repo.stargazers_count || 0) + 1) * 1.1);
+    const [c1] = LANG_COLORS[repo.language] || DEFAULT_LANG_GRADIENT;
+    return `
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(size * 2.2).toFixed(1)}" fill="${c1}" opacity="0.22"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${size.toFixed(1)}" fill="#ffffff"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(size * 0.7).toFixed(1)}" fill="${c1}"/>`;
+  });
+
+  const starLabel = data.totalStars === 1 ? 'estrela' : 'estrelas';
+  const repoLabel = data.publicRepos === 1 ? 'repositório' : 'repositórios';
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0e1a"/>
+      <stop offset="55%" stop-color="#0d1328"/>
+      <stop offset="100%" stop-color="#080c17"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c3760"/>
+      <stop offset="50%" stop-color="#53428c"/>
+      <stop offset="100%" stop-color="#23374d"/>
+    </linearGradient>
+    <radialGradient id="auroraTop" cx="65%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#6e40c9" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#6e40c9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="auroraBottom" cx="30%" cy="95%" r="50%">
+      <stop offset="0%" stop-color="#20a4b3" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#20a4b3" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="22%" stop-color="#9ca6ff" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#4e59c4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#4e59c4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="cardClip">
+      <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cardClip)">
+    <rect width="${width}" height="${height}" fill="url(#bg)"/>
+    <rect width="${width}" height="${height}" fill="url(#auroraTop)"/>
+    <rect width="${width}" height="${height}" fill="url(#auroraBottom)"/>
+
+    ${bgStars.join('\n    ')}
+    ${spiralDots.join('\n    ')}
+
+    <!-- Galaxy Core -->
+    <ellipse cx="${cx}" cy="${cy}" rx="46" ry="20" fill="none" stroke="#7c83ff" stroke-opacity="0.22" stroke-width="1"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="28" ry="12" fill="none" stroke="#9aa8ff" stroke-opacity="0.32" stroke-width="1"/>
+    <circle cx="${cx}" cy="${cy}" r="52" fill="url(#coreGlow)"/>
+    <circle cx="${cx}" cy="${cy}" r="4.5" fill="#ffffff"/>
+
+    ${repoStars.join('\n    ')}
+
+    <!-- Left Content -->
+    <text x="38" y="54" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="2.2">GALÁXIA DE REPOSITÓRIOS</text>
+    <text x="38" y="90" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="30" font-weight="700">@${escapeXml(CONFIG.username)}</text>
+    <text x="38" y="116" fill="#c9d1d9" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="500">${data.totalStars} ${starLabel} · ${data.publicRepos} ${repoLabel}</text>
+    <text x="38" y="138" fill="#8b949e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">Cada estrela é um repositório, dimensionado pelas suas estrelas.</text>
+
+    <!-- Legend -->
+    <text x="38" y="226" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.8">BRAÇOS</text>
+    <circle cx="44" cy="248" r="4" fill="#7c83ff"/>
+    <text x="56" y="252" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.5">Código</text>
+    <circle cx="44" cy="272" r="4" fill="#56d4dd"/>
+    <text x="56" y="276" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.5">Open source</text>
+
+    <text x="${width - 22}" y="${height - 16}" text-anchor="end" fill="#4b5675" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">auto-sync · github actions</text>
+  </g>
+
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" stroke="url(#borderGrad)" stroke-width="1.2"/>
+</svg>
+`;
+}
+
+function buildProjectsSvg(data) {
+  const width = 840;
+  const hasRepos = data.featuredRepos.length > 0;
+
+  const cards = hasRepos
+    ? data.featuredRepos.map((repo) => ({
+        name: repo.name,
+        description: repo.description || 'Repositório publicado no GitHub.',
+        language: repo.language || 'Código',
+        stars: repo.stargazers_count || 0,
+        updated: formatRelativeDate(repo.pushed_at),
+        isPlaceholder: false,
+      }))
+    : [
+        {
+          name: 'em-breve-projeto-01',
+          description: 'Primeiro projeto do portfólio em preparação. Atualiza automaticamente ao publicar.',
+          language: 'em breve',
+          stars: 0,
+          updated: 'aguardando deploy',
+          isPlaceholder: true,
+        },
+        {
+          name: 'em-breve-projeto-02',
+          description: 'Novos repositórios públicos aparecerão aqui como estrelas em destaque.',
+          language: 'auto-sync',
+          stars: 0,
+          updated: 'aguardando deploy',
+          isPlaceholder: true,
+        },
+      ];
+
+  const rows = Math.ceil(cards.length / 2);
+  const cardWidth = 374;
+  const cardHeight = 148;
+  const gapX = 20;
+  const gapY = 18;
+  const startX = 36;
+  const startY = 74;
+  const height = startY + rows * cardHeight + (rows - 1) * gapY + 34;
+
+  const projectCountText = hasRepos
+    ? `${data.publicRepos} ${data.publicRepos === 1 ? 'projeto' : 'projetos'}`
+    : '0 projetos publicados';
+
+  const cardMarkup = cards
+    .map((card, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = startX + col * (cardWidth + gapX);
+      const y = startY + row * (cardHeight + gapY);
+      const [accent1] = LANG_COLORS[card.language] || DEFAULT_LANG_GRADIENT;
+      const descLines = wrapLines(card.description, 38, 2);
+      const tagWidth = Math.max(66, card.language.length * 7.2 + 22);
+
+      return `
+      <g transform="translate(${x}, ${y})">
+        <rect width="${cardWidth}" height="${cardHeight}" rx="12" fill="#0b1020" fill-opacity="0.82" stroke="${card.isPlaceholder ? '#2d3759' : '#3a4673'}" stroke-width="1" ${card.isPlaceholder ? 'stroke-dasharray="5 4"' : ''}/>
+        <line x1="1" y1="30" x2="${cardWidth - 1}" y2="30" stroke="#1e2742" stroke-width="1"/>
+        <circle cx="16" cy="15" r="3" fill="${accent1}"/>
+        <text x="26" y="19" fill="#9aa4c8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5">${escapeXml(truncate(card.name, 30))}</text>
+        <circle cx="${cardWidth - 16}" cy="15" r="3.5" fill="${card.isPlaceholder ? '#4b5563' : '#34d399'}"/>
+
+        <text x="18" y="57" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15.5" font-weight="700">${escapeXml(truncate(card.name, 26))}<tspan fill="${accent1}"> _</tspan></text>
+        <text x="18" y="77" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">${escapeXml(descLines[0] || '')}</text>
+        <text x="18" y="94" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">${escapeXml(descLines[1] || '')}</text>
+
+        <rect x="18" y="106" width="${tagWidth.toFixed(0)}" height="20" rx="10" fill="${accent1}" fill-opacity="0.14" stroke="${accent1}" stroke-opacity="0.45" stroke-width="0.8"/>
+        <text x="${(18 + tagWidth / 2).toFixed(0)}" y="119.5" text-anchor="middle" fill="#dbe2ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">${escapeXml(card.language)}</text>
+
+        <text x="${cardWidth - 18}" y="120" text-anchor="end" fill="#6e7a99" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">★ ${card.stars} · ${escapeXml(card.updated)}</text>
+      </g>`;
+    })
+    .join('\n');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
+  <defs>
+    <linearGradient id="bgP" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0e1a"/>
+      <stop offset="50%" stop-color="#0e1326"/>
+      <stop offset="100%" stop-color="#090d18"/>
+    </linearGradient>
+    <linearGradient id="borderP" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c3760"/>
+      <stop offset="50%" stop-color="#6046a6"/>
+      <stop offset="100%" stop-color="#224459"/>
+    </linearGradient>
+    <radialGradient id="glowP1" cx="62%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowP2" cx="25%" cy="95%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clipP">
+      <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipP)">
+    <rect width="${width}" height="${height}" fill="url(#bgP)"/>
+    <rect width="${width}" height="${height}" fill="url(#glowP1)"/>
+    <rect width="${width}" height="${height}" fill="url(#glowP2)"/>
+
+    <!-- Inner Frame -->
+    <rect x="18" y="18" width="${width - 36}" height="${height - 36}" rx="14" fill="#0b0f1d" fill-opacity="0.45" stroke="#252f4f" stroke-width="1"/>
+
+    <!-- Header bar -->
+    <text x="38" y="47" fill="#7c83ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">PROJETOS.LISTA</text>
+    <text x="172" y="47" fill="#6e7a99" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">./projetos.sh --todos</text>
+    <text x="${width - 38}" y="47" text-anchor="end" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">${escapeXml(projectCountText)}</text>
+    <line x1="36" y1="58" x2="${width - 36}" y2="58" stroke="#1e2742" stroke-width="1"/>
+
+    ${cardMarkup}
+  </g>
+
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" stroke="url(#borderP)" stroke-width="1.2"/>
+</svg>
+`;
+}
+
+function buildLanguagesSvg(data) {
+  const width = 840;
+  const hasLangs = data.languages.length > 0;
+  const rowHeight = 32;
+  const baseTop = 104;
+  const height = hasLangs ? Math.max(210, baseTop + data.languages.length * rowHeight + 36) : 200;
+
+  let contentMarkup = '';
+
+  if (hasLangs) {
+    const barX = 270;
+    const barMaxW = 516;
+    contentMarkup = data.languages
+      .map((lang, idx) => {
+        const y = baseTop + idx * rowHeight;
+        const [c1, c2] = LANG_COLORS[lang.name] || DEFAULT_LANG_GRADIENT;
+        const fillW = Math.max(10, Math.round((lang.percent / 100) * barMaxW));
+        const gradId = `langGrad${idx}`;
+        return `
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="${c2}"/>
+          </linearGradient>
+        </defs>
+        <circle cx="46" cy="${y - 4}" r="4" fill="${c1}"/>
+        <text x="60" y="${y}" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="600">${escapeXml(lang.name)}</text>
+        <text x="250" y="${y}" text-anchor="end" fill="#9aa8ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">${lang.percent}%</text>
+        <rect x="${barX}" y="${y - 9}" width="${barMaxW}" height="8" rx="4" fill="#181f36"/>
+        <rect x="${barX}" y="${y - 9}" width="${fillW}" height="8" rx="4" fill="url(#${gradId})"/>`;
+      })
+      .join('\n');
+  } else {
+    contentMarkup = `
+      <rect x="42" y="106" width="${width - 84}" height="52" rx="10" fill="#0b1020" fill-opacity="0.75" stroke="#2d3759" stroke-width="1" stroke-dasharray="5 4"/>
+      <text x="62" y="129" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="600">Scanner dinâmico ativo</text>
+      <text x="62" y="147" fill="#8b949e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11.5">As barras e porcentagens serão preenchidas automaticamente assim que seus projetos forem publicados.</text>
+    `;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
+  <defs>
+    <linearGradient id="bgL" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0e1a"/>
+      <stop offset="55%" stop-color="#0d1326"/>
+      <stop offset="100%" stop-color="#090d18"/>
+    </linearGradient>
+    <linearGradient id="borderL" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c3760"/>
+      <stop offset="50%" stop-color="#53428c"/>
+      <stop offset="100%" stop-color="#205060"/>
+    </linearGradient>
+    <radialGradient id="glowL1" cx="78%" cy="22%" r="50%">
+      <stop offset="0%" stop-color="#6e40c9" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#6e40c9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowL2" cx="55%" cy="100%" r="48%">
+      <stop offset="0%" stop-color="#20a4b3" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#20a4b3" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clipL">
+      <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipL)">
+    <rect width="${width}" height="${height}" fill="url(#bgL)"/>
+    <rect width="${width}" height="${height}" fill="url(#glowL1)"/>
+    <rect width="${width}" height="${height}" fill="url(#glowL2)"/>
+
+    <rect x="18" y="18" width="${width - 36}" height="${height - 36}" rx="14" fill="#0b0f1d" fill-opacity="0.45" stroke="#252f4f" stroke-width="1"/>
+
+    <text x="42" y="56" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="22" font-weight="700">Stack de Linguagens</text>
+    <text x="42" y="76" fill="#8b949e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">Tecnologias ponderadas automaticamente pelos repositórios publicados</text>
+    <text x="${width - 42}" y="56" text-anchor="end" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">&gt; stack.scan _</text>
+
+    ${contentMarkup}
+  </g>
+
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" stroke="url(#borderL)" stroke-width="1.2"/>
+</svg>
+`;
+}
+
+function buildContactPillSvg({ title, handle, accentStart, accentEnd, iconPath }) {
+  const width = 390;
+  const height = 92;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
+  <defs>
+    <linearGradient id="bgC" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b0f1f"/>
+      <stop offset="100%" stop-color="#11162c"/>
+    </linearGradient>
+    <linearGradient id="borderC" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="${accentStart}"/>
+      <stop offset="100%" stop-color="${accentEnd}"/>
+    </linearGradient>
+    <radialGradient id="glowC" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="${accentStart}" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="${accentStart}" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clipC">
+      <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipC)">
+    <rect width="${width}" height="${height}" fill="url(#bgC)"/>
+    <rect width="${width}" height="${height}" fill="url(#glowC)"/>
+
+    <!-- Inner Glass Pill -->
+    <rect x="76" y="20" width="238" height="52" rx="26" fill="#090d1a" fill-opacity="0.88" stroke="#3c4978" stroke-width="1.1"/>
+    <circle cx="106" cy="46" r="15" fill="#18203c"/>
+    <g transform="translate(96, 36)" fill="#f0f6fc">
+      ${iconPath}
+    </g>
+    <text x="132" y="42" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="700">${escapeXml(title)}</text>
+    <text x="132" y="58" fill="#9aa4c8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5">${escapeXml(handle)}</text>
+  </g>
+
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" stroke="url(#borderC)" stroke-opacity="0.65" stroke-width="1.2"/>
+</svg>
+`;
+}
+
+function updateReadme(data) {
+  const readmePath = path.resolve('README.md');
+  const repoWord = data.publicRepos === 1 ? 'repositório público' : 'repositórios públicos';
+  const starWord = data.totalStars === 1 ? 'estrela' : 'estrelas';
+  const followerWord = data.followers === 1 ? 'seguidor' : 'seguidores';
+
+  const statsLine = `<strong>${data.publicRepos}</strong> ${repoWord}, <strong>${data.totalStars}</strong> ${starWord} e <strong>${data.followers}</strong> ${followerWord}.`;
+
+  if (fs.existsSync(readmePath)) {
+    const existing = fs.readFileSync(readmePath, 'utf8');
+    const updated = existing.replace(
+      /<!-- STATS:START -->[\s\S]*?<!-- STATS:END -->/,
+      `<!-- STATS:START -->${statsLine}<!-- STATS:END -->`
+    );
+    fs.writeFileSync(readmePath, updated, 'utf8');
+  }
+}
+
+async function main() {
+  const assetsDir = path.resolve('assets');
+  fs.mkdirSync(assetsDir, { recursive: true });
+
+  const data = await collectGitHubData();
+
+  fs.writeFileSync(path.join(assetsDir, 'hero-galaxy.svg'), buildHeroGalaxySvg(data), 'utf8');
+  fs.writeFileSync(path.join(assetsDir, 'projects.svg'), buildProjectsSvg(data), 'utf8');
+  fs.writeFileSync(path.join(assetsDir, 'languages.svg'), buildLanguagesSvg(data), 'utf8');
+
+  const githubIcon = `<path d="M10 1.67a8.33 8.33 0 0 0-2.63 16.24c.42.08.57-.18.57-.4v-1.42c-2.32.5-2.81-1.12-2.81-1.12-.38-.96-.93-1.22-.93-1.22-.76-.52.06-.51.06-.51.84.06 1.28.86 1.28.86.75 1.28 1.96.91 2.44.7.08-.54.29-.91.53-1.12-1.85-.21-3.8-.93-3.8-4.12 0-.91.33-1.66.86-2.24-.09-.21-.37-1.06.08-2.21 0 0 .7-.22 2.29.86a7.95 7.95 0 0 1 4.17 0c1.59-1.08 2.29-.86 2.29-.86.45 1.15.17 2 .08 2.21.54.58.86 1.33.86 2.24 0 3.2-1.95 3.91-3.81 4.11.3.26.57.77.57 1.55v2.3c0 .22.15.48.58.4A8.33 8.33 0 0 0 10 1.67Z"/>`;
+  const linkedinIcon = `<path d="M5.4 7.5H2.8v8.7h2.6V7.5ZM4.1 3.3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm13.1 7.6c0-2.4-1.3-3.6-3.2-3.6-1.5 0-2.2.8-2.6 1.4V7.5H8.8v8.7h2.6v-4.6c0-1.2.2-2.3 1.7-2.3 1.4 0 1.5 1.3 1.5 2.4v4.5h2.6v-5.3Z"/>`;
+
+  fs.writeFileSync(
+    path.join(assetsDir, 'btn-github.svg'),
+    buildContactPillSvg({
+      title: 'GitHub',
+      handle: `@${CONFIG.username}`,
+      accentStart: '#6e40c9',
+      accentEnd: '#20a4b3',
+      iconPath: githubIcon,
+    }),
+    'utf8'
+  );
+
+  fs.writeFileSync(
+    path.join(assetsDir, 'btn-linkedin.svg'),
+    buildContactPillSvg({
+      title: 'LinkedIn',
+      handle: 'Marcos Portela',
+      accentStart: '#0a66c2',
+      accentEnd: '#6e40c9',
+      iconPath: linkedinIcon,
+    }),
+    'utf8'
+  );
+
+  updateReadme(data);
+  console.log(
+    `Perfil gerado com sucesso para @${CONFIG.username} (${data.publicRepos} repos, ${data.languages.length} linguagens).`
+  );
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

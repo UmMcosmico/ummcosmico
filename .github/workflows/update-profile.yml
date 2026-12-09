@@ -1,0 +1,35 @@
+name: Atualizar Perfil Cósmico
+
+on:
+  schedule:
+    # Atualiza todos os dias às 06:00 UTC (03:00 horário de Brasília)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-profile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Gerar SVGs e atualizar estatísticas
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ummcosmico
+        run: node scripts/generate-profile.mjs
+
+      - name: Commit e push das atualizações
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ README.md
+          git diff --staged --quiet || (git commit -m "chore: atualizar galáxia, projetos e stack automaticamente" && git push)
