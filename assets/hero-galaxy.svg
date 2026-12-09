@@ -1,4 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="320" viewBox="0 0 840 320" fill="none">
+  <style>
+    @keyframes galaxySpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes corePulse {
+      0%, 100% { opacity: 0.82; }
+      50% { opacity: 1; }
+    }
+    .galaxy-spin {
+      transform-origin: 0px 0px;
+      animation: galaxySpin 35s linear infinite;
+    }
+    .core-pulse {
+      animation: corePulse 4s ease-in-out infinite;
+    }
+  </style>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="840" y2="320" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0a0e1a"/>
@@ -132,8 +149,7 @@
 
     <!-- Rotating Spiral Galaxy in Tilted Perspective -->
     <g transform="translate(575, 165) scale(1, 0.62)">
-      <g>
-        <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="80s" repeatCount="indefinite"/>
+      <g class="galaxy-spin">
         <circle cx="15.8" cy="-0.9" r="1.77" fill="#7c83ff" opacity="0.58"/>
         <circle cx="18.1" cy="-1.0" r="1.02" fill="#7c83ff" opacity="0.38"/>
         <circle cx="13.2" cy="0.2" r="0.57" fill="#7c83ff" opacity="0.43"/>
@@ -331,7 +347,7 @@
     <!-- Galaxy Core -->
     <ellipse cx="575" cy="165" rx="46" ry="20" fill="none" stroke="#7c83ff" stroke-opacity="0.22" stroke-width="1"/>
     <ellipse cx="575" cy="165" rx="28" ry="12" fill="none" stroke="#9aa8ff" stroke-opacity="0.32" stroke-width="1"/>
-    <circle cx="575" cy="165" r="52" fill="url(#coreGlow)"/>
+    <circle cx="575" cy="165" r="52" fill="url(#coreGlow)" class="core-pulse"/>
     <circle cx="575" cy="165" r="4.5" fill="#ffffff"/>
 
     <!-- Left Content -->

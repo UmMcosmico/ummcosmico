@@ -4,7 +4,7 @@
 
 <p>Desenvolvedor Júnior</p>
 
-<img src="./assets/hero-galaxy.svg" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
+<img src="./assets/hero-galaxy.svg?v=2" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
 
 <br /><br />
 

@@ -246,6 +246,23 @@ function buildHeroGalaxySvg(data) {
   const repoLabel = data.publicRepos === 1 ? 'repositório' : 'repositórios';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
+  <style>
+    @keyframes galaxySpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes corePulse {
+      0%, 100% { opacity: 0.82; }
+      50% { opacity: 1; }
+    }
+    .galaxy-spin {
+      transform-origin: 0px 0px;
+      animation: galaxySpin 35s linear infinite;
+    }
+    .core-pulse {
+      animation: corePulse 4s ease-in-out infinite;
+    }
+  </style>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0a0e1a"/>
@@ -285,8 +302,7 @@ function buildHeroGalaxySvg(data) {
 
     <!-- Rotating Spiral Galaxy in Tilted Perspective -->
     <g transform="translate(${cx}, ${cy}) scale(1, 0.62)">
-      <g>
-        <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="80s" repeatCount="indefinite"/>
+      <g class="galaxy-spin">
         ${spiralDots.join('\n        ')}
         ${repoStars.join('\n        ')}
       </g>
@@ -295,7 +311,7 @@ function buildHeroGalaxySvg(data) {
     <!-- Galaxy Core -->
     <ellipse cx="${cx}" cy="${cy}" rx="46" ry="20" fill="none" stroke="#7c83ff" stroke-opacity="0.22" stroke-width="1"/>
     <ellipse cx="${cx}" cy="${cy}" rx="28" ry="12" fill="none" stroke="#9aa8ff" stroke-opacity="0.32" stroke-width="1"/>
-    <circle cx="${cx}" cy="${cy}" r="52" fill="url(#coreGlow)"/>
+    <circle cx="${cx}" cy="${cy}" r="52" fill="url(#coreGlow)" class="core-pulse"/>
     <circle cx="${cx}" cy="${cy}" r="4.5" fill="#ffffff"/>
 
     <!-- Left Content -->
