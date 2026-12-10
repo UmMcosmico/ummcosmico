@@ -192,8 +192,8 @@ function seededRandom(seed) {
 function buildHeroGalaxySvg(data) {
   const width = 840;
   const height = 320;
-  const cx = 575;
-  const cy = 165;
+  const cx = 602;
+  const cy = 164;
   const rand = seededRandom(4207);
 
   // Background ambient stars
@@ -235,12 +235,12 @@ function buildHeroGalaxySvg(data) {
 
   // Real repository stars in upright screen coords with readable project name + stars next to each star
   const starSlots = [
-    { dx: 54, dy: 24, side: 'right' },
-    { dx: -52, dy: -22, side: 'left' },
-    { dx: 82, dy: -42, side: 'right' },
-    { dx: -84, dy: 38, side: 'left' },
-    { dx: 42, dy: 68, side: 'right' },
-    { dx: -44, dy: -66, side: 'left' },
+    { dx: 52, dy: 24, side: 'right' },
+    { dx: -48, dy: -34, side: 'left' },
+    { dx: 64, dy: -52, side: 'right' },
+    { dx: -58, dy: 44, side: 'left' },
+    { dx: 36, dy: 76, side: 'right' },
+    { dx: -36, dy: -78, side: 'left' },
   ];
 
   const repoStars = data.featuredRepos.slice(0, 6).map((repo, idx) => {
@@ -360,7 +360,8 @@ function buildHeroGalaxySvg(data) {
     <text x="38" y="54" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="2.2">GALÁXIA DE REPOSITÓRIOS</text>
     <text x="38" y="90" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="30" font-weight="700">@${escapeXml(CONFIG.username)}</text>
     <text x="38" y="116" fill="#c9d1d9" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="500">${data.totalStars} ${starLabel} · ${data.publicRepos} ${repoLabel}</text>
-    <text x="38" y="138" fill="#8b949e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">Cada estrela é um repositório, dimensionado pelas suas estrelas.</text>
+    <text x="38" y="138" fill="#8b949e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">Cada estrela é um repositório,</text>
+    <text x="38" y="155" fill="#8b949e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">dimensionado pelas suas estrelas.</text>
 
     <!-- Legend -->
     <text x="38" y="226" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.8">BRAÇOS</text>
