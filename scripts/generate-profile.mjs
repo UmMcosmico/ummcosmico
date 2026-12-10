@@ -373,124 +373,64 @@ function buildHeroGalaxySvg(data) {
 `;
 }
 
-function buildProjectsSvg(data) {
-  const width = 840;
-  const hasRepos = data.featuredRepos.length > 0;
-
-  const cards = hasRepos
-    ? data.featuredRepos.map((repo) => ({
-        name: repo.name,
-        description: repo.description || 'Repositório publicado no GitHub.',
-        language: repo.language || 'Código',
-        stars: repo.stargazers_count || 0,
-        updated: formatRelativeDate(repo.pushed_at),
-        isPlaceholder: false,
-      }))
-    : [
-        {
-          name: 'em-breve-projeto-01',
-          description: 'Primeiro projeto do portfólio em preparação. Atualiza automaticamente ao publicar.',
-          language: 'em breve',
-          stars: 0,
-          updated: 'aguardando deploy',
-          isPlaceholder: true,
-        },
-        {
-          name: 'em-breve-projeto-02',
-          description: 'Novos repositórios públicos aparecerão aqui como estrelas em destaque.',
-          language: 'auto-sync',
-          stars: 0,
-          updated: 'aguardando deploy',
-          isPlaceholder: true,
-        },
-      ];
-
-  const rows = Math.ceil(cards.length / 2);
-  const cardWidth = 374;
-  const cardHeight = 148;
-  const gapX = 20;
-  const gapY = 18;
-  const startX = 36;
-  const startY = 74;
-  const height = startY + rows * cardHeight + (rows - 1) * gapY + 34;
-
-  const projectCountText = hasRepos
-    ? `${data.publicRepos} ${data.publicRepos === 1 ? 'projeto' : 'projetos'}`
-    : '0 projetos publicados';
-
-  const cardMarkup = cards
-    .map((card, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const x = startX + col * (cardWidth + gapX);
-      const y = startY + row * (cardHeight + gapY);
-      const [accent1] = LANG_COLORS[card.language] || DEFAULT_LANG_GRADIENT;
-      const descLines = wrapLines(card.description, 38, 2);
-      const tagWidth = Math.max(66, card.language.length * 7.2 + 22);
-
-      return `
-      <g transform="translate(${x}, ${y})">
-        <rect width="${cardWidth}" height="${cardHeight}" rx="12" fill="#0b1020" fill-opacity="0.82" stroke="${card.isPlaceholder ? '#2d3759' : '#3a4673'}" stroke-width="1" ${card.isPlaceholder ? 'stroke-dasharray="5 4"' : ''}/>
-        <line x1="1" y1="30" x2="${cardWidth - 1}" y2="30" stroke="#1e2742" stroke-width="1"/>
-        <circle cx="16" cy="15" r="3" fill="${accent1}"/>
-        <text x="26" y="19" fill="#9aa4c8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5">${escapeXml(truncate(card.name, 30))}</text>
-        <circle cx="${cardWidth - 16}" cy="15" r="3.5" fill="${card.isPlaceholder ? '#4b5563' : '#34d399'}"/>
-
-        <text x="18" y="57" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="15.5" font-weight="700">${escapeXml(truncate(card.name, 26))}<tspan fill="${accent1}"> _</tspan></text>
-        <text x="18" y="77" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">${escapeXml(descLines[0] || '')}</text>
-        <text x="18" y="94" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">${escapeXml(descLines[1] || '')}</text>
-
-        <rect x="18" y="106" width="${tagWidth.toFixed(0)}" height="20" rx="10" fill="${accent1}" fill-opacity="0.14" stroke="${accent1}" stroke-opacity="0.45" stroke-width="0.8"/>
-        <text x="${(18 + tagWidth / 2).toFixed(0)}" y="119.5" text-anchor="middle" fill="#dbe2ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">${escapeXml(card.language)}</text>
-
-        <text x="${cardWidth - 18}" y="120" text-anchor="end" fill="#6e7a99" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">★ ${card.stars} · ${escapeXml(card.updated)}</text>
-      </g>`;
-    })
-    .join('\n');
+function buildSingleProjectCardSvg(card, idx = 0) {
+  const width = 410;
+  const height = 166;
+  const [accent1, accent2] = LANG_COLORS[card.language] || DEFAULT_LANG_GRADIENT;
+  const descLines = wrapLines(card.description, 42, 2);
+  const tagWidth = Math.max(70, card.language.length * 7.2 + 24);
+  const g = `p${idx}`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
   <defs>
-    <linearGradient id="bgP" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bg_${g}" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0a0e1a"/>
-      <stop offset="50%" stop-color="#0e1326"/>
+      <stop offset="55%" stop-color="#0e1428"/>
       <stop offset="100%" stop-color="#090d18"/>
     </linearGradient>
-    <linearGradient id="borderP" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+    <linearGradient id="border_${g}" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2c3760"/>
-      <stop offset="50%" stop-color="#6046a6"/>
+      <stop offset="50%" stop-color="${accent1}"/>
       <stop offset="100%" stop-color="#224459"/>
     </linearGradient>
-    <radialGradient id="glowP1" cx="62%" cy="18%" r="55%">
+    <radialGradient id="glow1_${g}" cx="78%" cy="15%" r="60%">
       <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glowP2" cx="25%" cy="95%" r="50%">
-      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    <radialGradient id="glow2_${g}" cx="20%" cy="95%" r="55%">
+      <stop offset="0%" stop-color="${accent2}" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="${accent2}" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="clipP">
-      <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16"/>
+    <clipPath id="clip_${g}">
+      <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="14"/>
     </clipPath>
   </defs>
 
-  <g clip-path="url(#clipP)">
-    <rect width="${width}" height="${height}" fill="url(#bgP)"/>
-    <rect width="${width}" height="${height}" fill="url(#glowP1)"/>
-    <rect width="${width}" height="${height}" fill="url(#glowP2)"/>
+  <g clip-path="url(#clip_${g})">
+    <rect width="${width}" height="${height}" fill="url(#bg_${g})"/>
+    <rect width="${width}" height="${height}" fill="url(#glow1_${g})"/>
+    <rect width="${width}" height="${height}" fill="url(#glow2_${g})"/>
 
-    <!-- Inner Frame -->
-    <rect x="18" y="18" width="${width - 36}" height="${height - 36}" rx="14" fill="#0b0f1d" fill-opacity="0.45" stroke="#252f4f" stroke-width="1"/>
+    <!-- Terminal Header -->
+    <line x1="1" y1="34" x2="${width - 1}" y2="34" stroke="#1e2742" stroke-width="1"/>
+    <circle cx="18" cy="17" r="3.5" fill="${accent1}"/>
+    <text x="30" y="21" fill="#9aa4c8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5">${escapeXml(truncate(card.name, 28))}</text>
+    <text x="${width - 30}" y="21" text-anchor="end" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">${card.isPlaceholder ? 'em breve' : 'abrir ↗'}</text>
+    <circle cx="${width - 16}" cy="17" r="3.5" fill="${card.isPlaceholder ? '#4b5563' : '#34d399'}"/>
 
-    <!-- Header bar -->
-    <text x="38" y="47" fill="#7c83ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6">PROJETOS.LISTA</text>
-    <text x="172" y="47" fill="#6e7a99" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">./projetos.sh --todos</text>
-    <text x="${width - 38}" y="47" text-anchor="end" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">${escapeXml(projectCountText)}</text>
-    <line x1="36" y1="58" x2="${width - 36}" y2="58" stroke="#1e2742" stroke-width="1"/>
+    <!-- Content -->
+    <text x="20" y="66" fill="#f0f6fc" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="16" font-weight="700">${escapeXml(truncate(card.name, 26))}<tspan fill="${accent1}"> _</tspan></text>
+    <text x="20" y="88" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.2">${escapeXml(descLines[0] || '')}</text>
+    <text x="20" y="106" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.2">${escapeXml(descLines[1] || '')}</text>
 
-    ${cardMarkup}
+    <!-- Footer -->
+    <rect x="20" y="124" width="${tagWidth.toFixed(0)}" height="22" rx="11" fill="${accent1}" fill-opacity="0.16" stroke="${accent1}" stroke-opacity="0.5" stroke-width="0.9"/>
+    <text x="${(20 + tagWidth / 2).toFixed(0)}" y="138.5" text-anchor="middle" fill="#dbe2ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5">${escapeXml(card.language)}</text>
+
+    <text x="${width - 20}" y="139" text-anchor="end" fill="#7a86a8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5">★ ${card.stars} · ${escapeXml(card.updated)}</text>
   </g>
 
-  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16" stroke="url(#borderP)" stroke-width="1.2"/>
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="14" stroke="url(#border_${g})" stroke-opacity="0.85" stroke-width="1.2" ${card.isPlaceholder ? 'stroke-dasharray="5 4"' : ''}/>
 </svg>
 `;
 }
@@ -620,7 +560,7 @@ function buildContactPillSvg({ title, handle, accentStart, accentEnd, iconPath }
 `;
 }
 
-function updateReadme(data) {
+function updateReadme(data, projectCards) {
   const readmePath = path.resolve('README.md');
   const repoWord = data.publicRepos === 1 ? 'repositório público' : 'repositórios públicos';
   const starWord = data.totalStars === 1 ? 'estrela' : 'estrelas';
@@ -629,14 +569,25 @@ function updateReadme(data) {
   const statsLine = `<strong>${data.publicRepos}</strong> ${repoWord}, <strong>${data.totalStars}</strong> ${starWord} e <strong>${data.followers}</strong> ${followerWord}.`;
   const cacheBust = Math.floor(Date.now() / 1000);
 
+  const projectsHtml = projectCards
+    .map((card, i) => {
+      const widthAttr = projectCards.length === 1 ? '62%' : '49%';
+      return `  <a href="${card.url}">\n    <img src="./assets/project-${i}.svg?v=${cacheBust}" alt="${escapeXml(card.name)}" width="${widthAttr}" />\n  </a>`;
+    })
+    .join('\n');
+
   if (fs.existsSync(readmePath)) {
     let updated = fs.readFileSync(readmePath, 'utf8');
     updated = updated.replace(
       /<!-- STATS:START -->[\s\S]*?<!-- STATS:END -->/,
       `<!-- STATS:START -->${statsLine}<!-- STATS:END -->`
     );
+    updated = updated.replace(
+      /<!-- PROJECTS:START -->[\s\S]*?<!-- PROJECTS:END -->/,
+      `<!-- PROJECTS:START -->\n${projectsHtml}\n  <!-- PROJECTS:END -->`
+    );
     // Atualiza o query param ?v= nos SVGs dinâmicos para furar o cache do GitHub CDN instantaneamente
-    for (const file of ['hero-galaxy.svg', 'projects.svg', 'languages.svg']) {
+    for (const file of ['hero-galaxy.svg', 'languages.svg']) {
       const pattern = new RegExp(`(\\./assets/${file.replace('.', '\\.')})(?:\\?v=\\d+)?`, 'g');
       updated = updated.replace(pattern, `$1?v=${cacheBust}`);
     }
@@ -651,8 +602,45 @@ async function main() {
   const data = await collectGitHubData();
 
   fs.writeFileSync(path.join(assetsDir, 'hero-galaxy.svg'), buildHeroGalaxySvg(data), 'utf8');
-  fs.writeFileSync(path.join(assetsDir, 'projects.svg'), buildProjectsSvg(data), 'utf8');
   fs.writeFileSync(path.join(assetsDir, 'languages.svg'), buildLanguagesSvg(data), 'utf8');
+
+  // Remove antigos cards individuais e projects.svg obsoleto
+  for (const existing of fs.readdirSync(assetsDir)) {
+    if (/^project-\d+\.svg$/.test(existing) || existing === 'projects.svg') {
+      fs.unlinkSync(path.join(assetsDir, existing));
+    }
+  }
+
+  const projectCards =
+    data.featuredRepos.length > 0
+      ? data.featuredRepos.map((repo) => ({
+          name: repo.name,
+          description: repo.description || 'Repositório publicado no GitHub.',
+          language: repo.language || 'Código',
+          stars: repo.stargazers_count || 0,
+          updated: formatRelativeDate(repo.pushed_at),
+          url: repo.html_url,
+          isPlaceholder: false,
+        }))
+      : [
+          {
+            name: 'em-breve-projeto-01',
+            description: 'Primeiro projeto do portfólio em preparação. Atualiza automaticamente ao publicar.',
+            language: 'em breve',
+            stars: 0,
+            updated: 'aguardando deploy',
+            url: `${CONFIG.githubUrl}?tab=repositories`,
+            isPlaceholder: true,
+          },
+        ];
+
+  projectCards.forEach((card, i) => {
+    fs.writeFileSync(
+      path.join(assetsDir, `project-${i}.svg`),
+      buildSingleProjectCardSvg(card, i),
+      'utf8'
+    );
+  });
 
   const githubIcon = `<path d="M10 1.67a8.33 8.33 0 0 0-2.63 16.24c.42.08.57-.18.57-.4v-1.42c-2.32.5-2.81-1.12-2.81-1.12-.38-.96-.93-1.22-.93-1.22-.76-.52.06-.51.06-.51.84.06 1.28.86 1.28.86.75 1.28 1.96.91 2.44.7.08-.54.29-.91.53-1.12-1.85-.21-3.8-.93-3.8-4.12 0-.91.33-1.66.86-2.24-.09-.21-.37-1.06.08-2.21 0 0 .7-.22 2.29.86a7.95 7.95 0 0 1 4.17 0c1.59-1.08 2.29-.86 2.29-.86.45 1.15.17 2 .08 2.21.54.58.86 1.33.86 2.24 0 3.2-1.95 3.91-3.81 4.11.3.26.57.77.57 1.55v2.3c0 .22.15.48.58.4A8.33 8.33 0 0 0 10 1.67Z"/>`;
   const linkedinIcon = `<path d="M5.4 7.5H2.8v8.7h2.6V7.5ZM4.1 3.3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm13.1 7.6c0-2.4-1.3-3.6-3.2-3.6-1.5 0-2.2.8-2.6 1.4V7.5H8.8v8.7h2.6v-4.6c0-1.2.2-2.3 1.7-2.3 1.4 0 1.5 1.3 1.5 2.4v4.5h2.6v-5.3Z"/>`;
@@ -681,7 +669,7 @@ async function main() {
     'utf8'
   );
 
-  updateReadme(data);
+  updateReadme(data, projectCards);
   console.log(
     `Perfil gerado com sucesso para @${CONFIG.username} (${data.publicRepos} repos, ${data.languages.length} linguagens).`
   );

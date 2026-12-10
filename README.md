@@ -4,7 +4,9 @@
 
 <p>Desenvolvedor Júnior</p>
 
-<img src="./assets/hero-galaxy.svg?v=1796910310" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
+<a href="https://github.com/UmMcosmico?tab=repositories">
+  <img src="./assets/hero-galaxy.svg?v=1796910877" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
+</a>
 
 <br /><br />
 
@@ -15,19 +17,25 @@
 ## Estrelas mais brilhantes
 
 <div align="center">
-  <img src="./assets/projects.svg?v=1796910310" alt="Projetos em destaque de Marcos Portela" width="100%" />
+  <!-- PROJECTS:START -->
+  <a href="https://github.com/UmMcosmico/Organizador-Arquivos-CLI">
+    <img src="./assets/project-0.svg?v=1796910877" alt="Organizador-Arquivos-CLI" width="62%" />
+  </a>
+  <!-- PROJECTS:END -->
 </div>
 
 ## Elementos
 
 <div align="center">
-  <img src="./assets/languages.svg?v=1796910310" alt="Stack de linguagens atualizada automaticamente" width="100%" />
+  <a href="https://github.com/UmMcosmico?tab=repositories">
+    <img src="./assets/languages.svg?v=1796910877" alt="Stack de linguagens atualizada automaticamente" width="100%" />
+  </a>
 </div>
 
 ## Transmissão
 
 <div align="center">
-  <a href="https://github.com/ummcosmico">
+  <a href="https://github.com/UmMcosmico">
     <img src="./assets/btn-github.svg" alt="GitHub @ummcosmico" width="48%" />
   </a>
   <a href="https://www.linkedin.com/in/marcos-portela-984939246/">
@@ -38,7 +46,7 @@
 <br />
 
 <div align="center">
-  <a href="https://github.com/ummcosmico">GitHub</a> · <a href="https://www.linkedin.com/in/marcos-portela-984939246/">LinkedIn</a>
+  <a href="https://github.com/UmMcosmico">GitHub</a> · <a href="https://www.linkedin.com/in/marcos-portela-984939246/">LinkedIn</a>
   <br /><br />
   <sub>Marcos Portela · Galáxia de repositórios atualizada automaticamente</sub>
 </div>
