@@ -11,6 +11,8 @@ const CONFIG = {
   token: process.env.GITHUB_TOKEN || '',
   maxFeaturedRepos: 4,
   maxLanguages: 6,
+  // Repositórios de terceiros onde você é contribuidor/colaborador
+  contributedRepos: ['bellacarmobrito/challenge-wtc'],
 };
 
 const LANG_COLORS = {
@@ -133,9 +135,30 @@ async function collectGitHubData() {
     );
 
     // Filter out forks and the special profile repo itself
-    const repos = reposRaw.filter(
+    const ownedRepos = reposRaw.filter(
       (r) => !r.fork && r.name.toLowerCase() !== CONFIG.username.toLowerCase()
     );
+
+    // Also fetch external repositories where the user is a contributor/collaborator
+    const extraRepos = [];
+    for (const fullName of CONFIG.contributedRepos || []) {
+      try {
+        const repo = await githubFetch(`https://api.github.com/repos/${fullName}`);
+        if (repo && !repo.private) {
+          extraRepos.push(repo);
+        }
+      } catch (err) {
+        console.warn(`Aviso: não foi possível buscar repo contribuído ${fullName} (${err.message}).`);
+      }
+    }
+
+    const seen = new Set();
+    const repos = [...ownedRepos, ...extraRepos].filter((r) => {
+      const key = (r.full_name || r.name).toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 
     const totalStars = repos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0);
 

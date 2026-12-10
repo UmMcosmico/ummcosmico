@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="410" height="166" viewBox="0 0 410 166" fill="none">
   <defs>
-    <linearGradient id="bg_p1" x1="0" y1="0" x2="410" y2="166" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bg_p2" x1="0" y1="0" x2="410" y2="166" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0a0e1a"/>
       <stop offset="55%" stop-color="#0e1428"/>
       <stop offset="100%" stop-color="#090d18"/>
     </linearGradient>
-    <linearGradient id="border_p1" x1="0" y1="0" x2="410" y2="166" gradientUnits="userSpaceOnUse">
+    <linearGradient id="border_p2" x1="0" y1="0" x2="410" y2="166" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2c3760"/>
       <stop offset="50%" stop-color="#4b8bbe"/>
       <stop offset="100%" stop-color="#224459"/>
     </linearGradient>
-    <radialGradient id="glow1_p1" cx="78%" cy="15%" r="60%">
+    <radialGradient id="glow1_p2" cx="78%" cy="15%" r="60%">
       <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow2_p1" cx="20%" cy="95%" r="55%">
+    <radialGradient id="glow2_p2" cx="20%" cy="95%" r="55%">
       <stop offset="0%" stop-color="#7cc6fe" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#7cc6fe" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="clip_p1">
+    <clipPath id="clip_p2">
       <rect x="1" y="1" width="408" height="164" rx="14"/>
     </clipPath>
   </defs>
 
-  <g clip-path="url(#clip_p1)">
-    <rect width="410" height="166" fill="url(#bg_p1)"/>
-    <rect width="410" height="166" fill="url(#glow1_p1)"/>
-    <rect width="410" height="166" fill="url(#glow2_p1)"/>
+  <g clip-path="url(#clip_p2)">
+    <rect width="410" height="166" fill="url(#bg_p2)"/>
+    <rect width="410" height="166" fill="url(#glow1_p2)"/>
+    <rect width="410" height="166" fill="url(#glow2_p2)"/>
 
     <!-- Terminal Header -->
     <line x1="1" y1="34" x2="409" y2="34" stroke="#1e2742" stroke-width="1"/>
@@ -47,5 +47,5 @@
     <text x="390" y="139" text-anchor="end" fill="#7a86a8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5">★ 0 · atualizado hoje</text>
   </g>
 
-  <rect x="1" y="1" width="408" height="164" rx="14" stroke="url(#border_p1)" stroke-opacity="0.85" stroke-width="1.2" />
+  <rect x="1" y="1" width="408" height="164" rx="14" stroke="url(#border_p2)" stroke-opacity="0.85" stroke-width="1.2" />
 </svg>
