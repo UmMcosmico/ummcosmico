@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="210" viewBox="0 0 840 210" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="268" viewBox="0 0 840 268" fill="none">
   <defs>
-    <linearGradient id="bgL" x1="0" y1="0" x2="840" y2="210" gradientUnits="userSpaceOnUse">
+    <linearGradient id="bgL" x1="0" y1="0" x2="840" y2="268" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#0a0e1a"/>
       <stop offset="55%" stop-color="#0d1326"/>
       <stop offset="100%" stop-color="#090d18"/>
     </linearGradient>
-    <linearGradient id="borderL" x1="0" y1="0" x2="840" y2="210" gradientUnits="userSpaceOnUse">
+    <linearGradient id="borderL" x1="0" y1="0" x2="840" y2="268" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#2c3760"/>
       <stop offset="50%" stop-color="#53428c"/>
       <stop offset="100%" stop-color="#205060"/>
@@ -19,16 +19,16 @@
       <stop offset="100%" stop-color="#20a4b3" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="clipL">
-      <rect x="1" y="1" width="838" height="208" rx="16"/>
+      <rect x="1" y="1" width="838" height="266" rx="16"/>
     </clipPath>
   </defs>
 
   <g clip-path="url(#clipL)">
-    <rect width="840" height="210" fill="url(#bgL)"/>
-    <rect width="840" height="210" fill="url(#glowL1)"/>
-    <rect width="840" height="210" fill="url(#glowL2)"/>
+    <rect width="840" height="268" fill="url(#bgL)"/>
+    <rect width="840" height="268" fill="url(#glowL1)"/>
+    <rect width="840" height="268" fill="url(#glowL2)"/>
 
-    <rect x="18" y="18" width="804" height="174" rx="14" fill="#0b0f1d" fill-opacity="0.45" stroke="#252f4f" stroke-width="1"/>
+    <rect x="18" y="18" width="804" height="232" rx="14" fill="#0b0f1d" fill-opacity="0.45" stroke="#252f4f" stroke-width="1"/>
 
     <text x="42" y="56" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="22" font-weight="700">Stack de Linguagens</text>
     <text x="42" y="76" fill="#8b949e" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">Tecnologias ponderadas automaticamente pelos repositórios publicados</text>
@@ -37,16 +37,52 @@
     
         <defs>
           <linearGradient id="langGrad0" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#6378ff"/>
+            <stop offset="100%" stop-color="#9aa8ff"/>
+          </linearGradient>
+        </defs>
+        <circle cx="46" cy="100" r="4" fill="#6378ff"/>
+        <text x="60" y="104" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="600">TypeScript</text>
+        <text x="250" y="104" text-anchor="end" fill="#9aa8ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">84%</text>
+        <rect x="270" y="95" width="516" height="8" rx="4" fill="#181f36"/>
+        <rect x="270" y="95" width="433" height="8" rx="4" fill="url(#langGrad0)"/>
+
+        <defs>
+          <linearGradient id="langGrad1" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="#4b8bbe"/>
             <stop offset="100%" stop-color="#7cc6fe"/>
           </linearGradient>
         </defs>
-        <circle cx="46" cy="100" r="4" fill="#4b8bbe"/>
-        <text x="60" y="104" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="600">Python</text>
-        <text x="250" y="104" text-anchor="end" fill="#9aa8ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">100%</text>
-        <rect x="270" y="95" width="516" height="8" rx="4" fill="#181f36"/>
-        <rect x="270" y="95" width="516" height="8" rx="4" fill="url(#langGrad0)"/>
+        <circle cx="46" cy="132" r="4" fill="#4b8bbe"/>
+        <text x="60" y="136" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="600">Python</text>
+        <text x="250" y="136" text-anchor="end" fill="#9aa8ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">15%</text>
+        <rect x="270" y="127" width="516" height="8" rx="4" fill="#181f36"/>
+        <rect x="270" y="127" width="77" height="8" rx="4" fill="url(#langGrad1)"/>
+
+        <defs>
+          <linearGradient id="langGrad2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#563d7c"/>
+            <stop offset="100%" stop-color="#9d7cd8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="46" cy="164" r="4" fill="#563d7c"/>
+        <text x="60" y="168" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="600">CSS</text>
+        <text x="250" y="168" text-anchor="end" fill="#9aa8ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">1%</text>
+        <rect x="270" y="159" width="516" height="8" rx="4" fill="#181f36"/>
+        <rect x="270" y="159" width="10" height="8" rx="4" fill="url(#langGrad2)"/>
+
+        <defs>
+          <linearGradient id="langGrad3" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#e34c26"/>
+            <stop offset="100%" stop-color="#ff8566"/>
+          </linearGradient>
+        </defs>
+        <circle cx="46" cy="196" r="4" fill="#e34c26"/>
+        <text x="60" y="200" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="600">HTML</text>
+        <text x="250" y="200" text-anchor="end" fill="#9aa8ff" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12" font-weight="600">1%</text>
+        <rect x="270" y="191" width="516" height="8" rx="4" fill="#181f36"/>
+        <rect x="270" y="191" width="10" height="8" rx="4" fill="url(#langGrad3)"/>
   </g>
 
-  <rect x="1" y="1" width="838" height="208" rx="16" stroke="url(#borderL)" stroke-width="1.2"/>
+  <rect x="1" y="1" width="838" height="266" rx="16" stroke="url(#borderL)" stroke-width="1.2"/>
 </svg>

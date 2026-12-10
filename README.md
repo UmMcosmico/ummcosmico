@@ -5,12 +5,12 @@
 <p>Desenvolvedor Júnior</p>
 
 <a href="https://github.com/UmMcosmico?tab=repositories">
-  <img src="./assets/hero-galaxy.svg?v=1796910877" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
+  <img src="./assets/hero-galaxy.svg?v=1796913722" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
 </a>
 
 <br /><br />
 
-<p><!-- STATS:START --><strong>1</strong> repositório público, <strong>0</strong> estrelas e <strong>1</strong> seguidor.<!-- STATS:END --></p>
+<p><!-- STATS:START --><strong>2</strong> repositórios públicos, <strong>0</strong> estrelas e <strong>1</strong> seguidor.<!-- STATS:END --></p>
 
 </div>
 
@@ -18,8 +18,11 @@
 
 <div align="center">
   <!-- PROJECTS:START -->
+  <a href="https://github.com/UmMcosmico/fintrack-dashboard">
+    <img src="./assets/project-0.svg?v=1796913722" alt="fintrack-dashboard" width="49%" />
+  </a>
   <a href="https://github.com/UmMcosmico/Organizador-Arquivos-CLI">
-    <img src="./assets/project-0.svg?v=1796910877" alt="Organizador-Arquivos-CLI" width="62%" />
+    <img src="./assets/project-1.svg?v=1796913722" alt="Organizador-Arquivos-CLI" width="49%" />
   </a>
   <!-- PROJECTS:END -->
 </div>
@@ -28,7 +31,7 @@
 
 <div align="center">
   <a href="https://github.com/UmMcosmico?tab=repositories">
-    <img src="./assets/languages.svg?v=1796910877" alt="Stack de linguagens atualizada automaticamente" width="100%" />
+    <img src="./assets/languages.svg?v=1796913722" alt="Stack de linguagens atualizada automaticamente" width="100%" />
   </a>
 </div>
 
