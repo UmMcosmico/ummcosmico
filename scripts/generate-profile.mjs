@@ -330,32 +330,47 @@ function buildHeroGalaxySvg(data) {
     bgStars.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#c9d6ff" opacity="${op}"/>`);
   }
 
-  // Dynamic arm colors based on top languages
-  const armColors = [
-    data.languages[0] ? (LANG_COLORS[data.languages[0].name] || DEFAULT_LANG_GRADIENT)[0] : '#7c83ff',
-    data.languages[1] ? (LANG_COLORS[data.languages[1].name] || DEFAULT_LANG_GRADIENT)[0] : '#56d4dd',
-  ];
+  // Each published repository leaves its own sweeping spiral stardust trail in its language color
+  // All trails sit inside the rotating .galaxy-spin group so they animate smoothly in perspective
+  const trailSources =
+    data.featuredRepos.length > 0
+      ? data.featuredRepos.slice(0, 6).map((repo) => ({
+          name: repo.name,
+          colors: LANG_COLORS[repo.language] || DEFAULT_LANG_GRADIENT,
+        }))
+      : [
+          { name: 'arm-0', colors: ['#7c83ff', '#a5b4fc'] },
+          { name: 'arm-1', colors: ['#20a4b3', '#67e8f9'] },
+        ];
 
-  // Spiral galaxy stardust in circular local coords around (0, 0)
-  // Wrapped in translate(cx, cy) scale(1, 0.62) + continuous CSS rotation so it orbits cleanly in perspective
   const spiralDots = [];
-  for (let arm = 0; arm < 2; arm++) {
-    const armOffset = arm * Math.PI;
-    for (let i = 0; i < 95; i++) {
-      const t = i / 95;
-      const angle = armOffset + t * Math.PI * 3.1 + (rand() - 0.5) * 0.45;
-      const radius = 14 + Math.pow(t, 1.15) * 155;
-      const spread = (rand() - 0.5) * (8 + t * 24);
+  const totalTrails = trailSources.length;
+  const dotsPerTrail = totalTrails <= 2 ? 105 : totalTrails <= 4 ? 75 : 58;
+
+  trailSources.forEach((trail, armIdx) => {
+    const baseAngle = (armIdx / totalTrails) * Math.PI * 2 + 0.35;
+    const [cPrimary, cHighlight] = trail.colors;
+
+    for (let i = 0; i < dotsPerTrail; i++) {
+      const t = i / dotsPerTrail;
+      // Wide, sweeping logarithmic spiral curve like comet/galactic arms
+      const angle = baseAngle + Math.pow(t, 0.88) * Math.PI * 2.15 + (rand() - 0.5) * (0.18 + t * 0.24);
+      const radius = 16 + Math.pow(t, 1.12) * 165;
+      const spread = (rand() - 0.5) * (5 + t * 22);
       const x = Math.cos(angle) * (radius + spread);
       const y = Math.sin(angle) * (radius + spread);
-      const r = (rand() * 1.4 + 0.5).toFixed(2);
-      const color = armColors[arm];
-      const op = ((1 - t * 0.62) * (rand() * 0.65 + 0.25)).toFixed(2);
+
+      // Denser, brighter particles near the inner/mid trail, tapering softly outward
+      const isHighlight = rand() > 0.65;
+      const r = ((1 - t * 0.45) * (rand() * 1.45 + 0.85)).toFixed(2);
+      const op = ((1 - t * 0.72) * (rand() * 0.5 + 0.45)).toFixed(2);
+      const color = isHighlight ? cHighlight : cPrimary;
+
       spiralDots.push(
         `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" opacity="${op}"/>`
       );
     }
-  }
+  });
 
   // Real repository stars in upright screen coords with readable project name + stars next to each star
   const starSlots = [

@@ -7,7 +7,7 @@
 <br /><br />
 
 <a href="https://github.com/UmMcosmico?tab=repositories">
-  <img src="./assets/hero-galaxy-b7a00eb4.svg" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
+  <img src="./assets/hero-galaxy-166f64f3.svg" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
 </a>
 
 <br /><br />
