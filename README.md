@@ -18,11 +18,11 @@
 
 ## Sobre mim
 
-Olá! Sou **Marcos Portela**, formado em **Análise e Desenvolvimento de Sistemas (FIAP)** e técnico em **Automação Industrial (IFBA)**.
-
-🏆 **Campeão do FIAP NEXT 2026** com projeto desenvolvido em parceria com o **World Trade Center (WTC)** ([challenge-wtc](https://github.com/bellacarmobrito/challenge-wtc)).
-
-Tenho base em eletrônica, robótica e projetos de extensão voltados à inclusão tecnológica. Atuo no desenvolvimento **Full Stack** construindo aplicações web com **TypeScript, React, Next.js, Node.js e SQL (Prisma/Drizzle)**, além de automações práticas em **Python**.
+<div align="center">
+  <a href="https://www.linkedin.com/in/marcos-portela-984939246/">
+    <img src="./assets/about-card-94a21ecc.svg" alt="Sobre Marcos Portela" width="100%" />
+  </a>
+</div>
 
 ## Estrelas mais brilhantes
 
