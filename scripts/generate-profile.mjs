@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -560,19 +561,29 @@ function buildContactPillSvg({ title, handle, accentStart, accentEnd, iconPath }
 `;
 }
 
-function updateReadme(data, projectCards) {
+function shortHash(content) {
+  return crypto.createHash('sha1').update(content).digest('hex').slice(0, 8);
+}
+
+function slugify(name) {
+  return String(name)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'projeto';
+}
+
+function updateReadme(data, generatedFiles) {
   const readmePath = path.resolve('README.md');
   const repoWord = data.publicRepos === 1 ? 'repositório público' : 'repositórios públicos';
   const starWord = data.totalStars === 1 ? 'estrela' : 'estrelas';
   const followerWord = data.followers === 1 ? 'seguidor' : 'seguidores';
 
   const statsLine = `<strong>${data.publicRepos}</strong> ${repoWord}, <strong>${data.totalStars}</strong> ${starWord} e <strong>${data.followers}</strong> ${followerWord}.`;
-  const cacheBust = Math.floor(Date.now() / 1000);
 
-  const projectsHtml = projectCards
-    .map((card, i) => {
-      const widthAttr = projectCards.length === 1 ? '62%' : '49%';
-      return `  <a href="${card.url}">\n    <img src="./assets/project-${i}.svg?v=${cacheBust}" alt="${escapeXml(card.name)}" width="${widthAttr}" />\n  </a>`;
+  const projectsHtml = generatedFiles.projects
+    .map((item) => {
+      const widthAttr = generatedFiles.projects.length === 1 ? '62%' : '49%';
+      return `  <a href="${item.url}">\n    <img src="./assets/${item.file}" alt="${escapeXml(item.name)}" width="${widthAttr}" />\n  </a>`;
     })
     .join('\n');
 
@@ -586,11 +597,14 @@ function updateReadme(data, projectCards) {
       /<!-- PROJECTS:START -->[\s\S]*?<!-- PROJECTS:END -->/,
       `<!-- PROJECTS:START -->\n${projectsHtml}\n  <!-- PROJECTS:END -->`
     );
-    // Atualiza o query param ?v= nos SVGs dinâmicos para furar o cache do GitHub CDN instantaneamente
-    for (const file of ['hero-galaxy.svg', 'languages.svg']) {
-      const pattern = new RegExp(`(\\./assets/${file.replace('.', '\\.')})(?:\\?v=\\d+)?`, 'g');
-      updated = updated.replace(pattern, `$1?v=${cacheBust}`);
-    }
+    updated = updated.replace(
+      /\.\/assets\/hero-galaxy(?:-[a-f0-9]+)?\.svg(?:\?v=\d+)?/g,
+      `./assets/${generatedFiles.hero}`
+    );
+    updated = updated.replace(
+      /\.\/assets\/languages(?:-[a-f0-9]+)?\.svg(?:\?v=\d+)?/g,
+      `./assets/${generatedFiles.languages}`
+    );
     fs.writeFileSync(readmePath, updated, 'utf8');
   }
 }
@@ -601,15 +615,25 @@ async function main() {
 
   const data = await collectGitHubData();
 
-  fs.writeFileSync(path.join(assetsDir, 'hero-galaxy.svg'), buildHeroGalaxySvg(data), 'utf8');
-  fs.writeFileSync(path.join(assetsDir, 'languages.svg'), buildLanguagesSvg(data), 'utf8');
-
-  // Remove antigos cards individuais e projects.svg obsoleto
+  // Remove SVGs dinâmicos antigos para evitar acúmulo e garantir cache-bust real por nome de arquivo
   for (const existing of fs.readdirSync(assetsDir)) {
-    if (/^project-\d+\.svg$/.test(existing) || existing === 'projects.svg') {
+    if (
+      /^hero-galaxy(?:-[a-f0-9]+)?\.svg$/.test(existing) ||
+      /^languages(?:-[a-f0-9]+)?\.svg$/.test(existing) ||
+      /^project-.*\.svg$/.test(existing) ||
+      existing === 'projects.svg'
+    ) {
       fs.unlinkSync(path.join(assetsDir, existing));
     }
   }
+
+  const heroSvg = buildHeroGalaxySvg(data);
+  const heroFile = `hero-galaxy-${shortHash(heroSvg)}.svg`;
+  fs.writeFileSync(path.join(assetsDir, heroFile), heroSvg, 'utf8');
+
+  const languagesSvg = buildLanguagesSvg(data);
+  const languagesFile = `languages-${shortHash(languagesSvg)}.svg`;
+  fs.writeFileSync(path.join(assetsDir, languagesFile), languagesSvg, 'utf8');
 
   const projectCards =
     data.featuredRepos.length > 0
@@ -634,12 +658,11 @@ async function main() {
           },
         ];
 
-  projectCards.forEach((card, i) => {
-    fs.writeFileSync(
-      path.join(assetsDir, `project-${i}.svg`),
-      buildSingleProjectCardSvg(card, i),
-      'utf8'
-    );
+  const generatedProjects = projectCards.map((card, i) => {
+    const svg = buildSingleProjectCardSvg(card, i);
+    const file = `project-${slugify(card.name)}-${shortHash(svg)}.svg`;
+    fs.writeFileSync(path.join(assetsDir, file), svg, 'utf8');
+    return { name: card.name, url: card.url, file };
   });
 
   const githubIcon = `<path d="M10 1.67a8.33 8.33 0 0 0-2.63 16.24c.42.08.57-.18.57-.4v-1.42c-2.32.5-2.81-1.12-2.81-1.12-.38-.96-.93-1.22-.93-1.22-.76-.52.06-.51.06-.51.84.06 1.28.86 1.28.86.75 1.28 1.96.91 2.44.7.08-.54.29-.91.53-1.12-1.85-.21-3.8-.93-3.8-4.12 0-.91.33-1.66.86-2.24-.09-.21-.37-1.06.08-2.21 0 0 .7-.22 2.29.86a7.95 7.95 0 0 1 4.17 0c1.59-1.08 2.29-.86 2.29-.86.45 1.15.17 2 .08 2.21.54.58.86 1.33.86 2.24 0 3.2-1.95 3.91-3.81 4.11.3.26.57.77.57 1.55v2.3c0 .22.15.48.58.4A8.33 8.33 0 0 0 10 1.67Z"/>`;
@@ -669,7 +692,11 @@ async function main() {
     'utf8'
   );
 
-  updateReadme(data, projectCards);
+  updateReadme(data, {
+    hero: heroFile,
+    languages: languagesFile,
+    projects: generatedProjects,
+  });
   console.log(
     `Perfil gerado com sucesso para @${CONFIG.username} (${data.publicRepos} repos, ${data.languages.length} linguagens).`
   );

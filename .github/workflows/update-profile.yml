@@ -2,8 +2,8 @@ name: Atualizar Perfil Cósmico
 
 on:
   schedule:
-    # Atualiza todos os dias às 06:00 UTC (03:00 horário de Brasília)
-    - cron: '0 6 * * *'
+    # Atualiza automaticamente a cada 3 horas direto no servidor do GitHub
+    - cron: '0 */3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -31,5 +31,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/ README.md
+          git add -A assets/ README.md
           git diff --staged --quiet || (git commit -m "chore: atualizar galáxia, projetos e stack automaticamente" && git push)
