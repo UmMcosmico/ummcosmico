@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/UmMcosmico">
-  <img src="./assets/header-banner-4466ae6f.svg" alt="Marcos Portela" width="100%" />
+  <img src="./assets/header-banner-507714d9.svg" alt="Marcos Portela" width="100%" />
 </a>
 
 <br /><br />
@@ -15,6 +15,14 @@
 <p><!-- STATS:START --><strong>3</strong> repositórios públicos, <strong>1</strong> estrela e <strong>1</strong> seguidor.<!-- STATS:END --></p>
 
 </div>
+
+## Sobre mim
+
+Olá! Sou **Marcos Portela**, formado em **Análise e Desenvolvimento de Sistemas (FIAP)** e técnico em **Automação Industrial (IFBA)**.
+
+🏆 **Campeão do FIAP NEXT 2026** com projeto desenvolvido em parceria com o **World Trade Center (WTC)** ([challenge-wtc](https://github.com/bellacarmobrito/challenge-wtc)).
+
+Tenho base em eletrônica, robótica e projetos de extensão voltados à inclusão tecnológica. Atuo no desenvolvimento **Full Stack** construindo aplicações web com **TypeScript, React, Next.js, Node.js e SQL (Prisma/Drizzle)**, além de automações práticas em **Python**.
 
 ## Estrelas mais brilhantes
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 const CONFIG = {
   username: process.env.GITHUB_USERNAME || 'ummcosmico',
   displayName: 'Marcos Portela',
-  subtitle: 'Desenvolvedor Júnior',
+  subtitle: 'Desenvolvedor Full Stack',
   linkedinUrl: 'https://www.linkedin.com/in/marcos-portela-984939246/',
   githubUrl: 'https://github.com/ummcosmico',
   token: process.env.GITHUB_TOKEN || '',
