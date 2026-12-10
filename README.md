@@ -20,7 +20,7 @@
 
 <div align="center">
   <a href="https://www.linkedin.com/in/marcos-portela-984939246/">
-    <img src="./assets/about-card-94a21ecc.svg" alt="Sobre Marcos Portela" width="100%" />
+    <img src="./assets/about-card-78b4f962.svg" alt="Sobre Marcos Portela" width="100%" />
   </a>
 </div>
 

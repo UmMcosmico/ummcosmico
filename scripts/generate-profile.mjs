@@ -580,26 +580,24 @@ function buildAboutCardSvg() {
     <circle cx="${width - 40}" cy="39" r="3.5" fill="#34d399"/>
     <line x1="36" y1="54" x2="${width - 36}" y2="54" stroke="#1e2742" stroke-width="1"/>
 
-    <!-- Bio Text -->
+    <!-- Bio Text (all together) -->
     <text x="40" y="82" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5">
       Olá! Sou <tspan fill="#f0f6fc" font-weight="700">Marcos Portela</tspan>, formado em <tspan fill="#c7d2fe" font-weight="600">Análise e Desenvolvimento de Sistemas (FIAP)</tspan>
     </text>
     <text x="40" y="102" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5">
-      e técnico em <tspan fill="#c7d2fe" font-weight="600">Automação Industrial (IFBA)</tspan>.
+      e técnico em <tspan fill="#c7d2fe" font-weight="600">Automação Industrial (IFBA)</tspan>. Com base em eletrônica, robótica e projetos de
+    </text>
+    <text x="40" y="122" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5">
+      extensão voltados à inclusão tecnológica, atuo no desenvolvimento <tspan fill="#f0f6fc" font-weight="600">Full Stack</tspan> com
+    </text>
+    <text x="40" y="142" fill="#a5b4fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="600">
+      TypeScript, React, Next.js, Node.js e SQL (Prisma/Drizzle)<tspan fill="#9aa4c8" font-weight="400">.</tspan>
     </text>
 
-    <!-- Highlight Pill: FIAP NEXT -->
-    <rect x="40" y="116" width="${width - 80}" height="34" rx="10" fill="#6e40c9" fill-opacity="0.16" stroke="#7c83ff" stroke-opacity="0.45" stroke-width="1"/>
-    <text x="56" y="137.5" fill="#e0e7ff" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="600">
+    <!-- Highlight Pill: FIAP NEXT (bottom) -->
+    <rect x="40" y="160" width="${width - 80}" height="34" rx="10" fill="#6e40c9" fill-opacity="0.16" stroke="#7c83ff" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="56" y="181.5" fill="#e0e7ff" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="600">
       <tspan fill="#67e8f9">★</tspan>  Campeão do FIAP NEXT 2026 <tspan fill="#9aa4c8" font-weight="400">· Projeto em parceria com o World Trade Center (WTC)</tspan>
-    </text>
-
-    <!-- Focus Text -->
-    <text x="40" y="174" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13">
-      Com base em eletrônica, robótica e projetos de extensão voltados à inclusão tecnológica,
-    </text>
-    <text x="40" y="194" fill="#9aa4c8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13">
-      atuo no desenvolvimento <tspan fill="#f0f6fc" font-weight="600">Full Stack</tspan> com <tspan fill="#a5b4fc" font-weight="600">TypeScript, React, Next.js, Node.js e SQL (Prisma/Drizzle)</tspan>.
     </text>
   </g>
 
