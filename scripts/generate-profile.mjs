@@ -589,13 +589,19 @@ function updateReadme(data) {
   const followerWord = data.followers === 1 ? 'seguidor' : 'seguidores';
 
   const statsLine = `<strong>${data.publicRepos}</strong> ${repoWord}, <strong>${data.totalStars}</strong> ${starWord} e <strong>${data.followers}</strong> ${followerWord}.`;
+  const cacheBust = Math.floor(Date.now() / 1000);
 
   if (fs.existsSync(readmePath)) {
-    const existing = fs.readFileSync(readmePath, 'utf8');
-    const updated = existing.replace(
+    let updated = fs.readFileSync(readmePath, 'utf8');
+    updated = updated.replace(
       /<!-- STATS:START -->[\s\S]*?<!-- STATS:END -->/,
       `<!-- STATS:START -->${statsLine}<!-- STATS:END -->`
     );
+    // Atualiza o query param ?v= nos SVGs dinâmicos para furar o cache do GitHub CDN instantaneamente
+    for (const file of ['hero-galaxy.svg', 'projects.svg', 'languages.svg']) {
+      const pattern = new RegExp(`(\\./assets/${file.replace('.', '\\.')})(?:\\?v=\\d+)?`, 'g');
+      updated = updated.replace(pattern, `$1?v=${cacheBust}`);
+    }
     fs.writeFileSync(readmePath, updated, 'utf8');
   }
 }

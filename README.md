@@ -4,7 +4,7 @@
 
 <p>Desenvolvedor Júnior</p>
 
-<img src="./assets/hero-galaxy.svg?v=2" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
+<img src="./assets/hero-galaxy.svg?v=1796909985" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />
 
 <br /><br />
 
@@ -15,13 +15,13 @@
 ## Estrelas mais brilhantes
 
 <div align="center">
-  <img src="./assets/projects.svg" alt="Projetos em destaque de Marcos Portela" width="100%" />
+  <img src="./assets/projects.svg?v=1796909985" alt="Projetos em destaque de Marcos Portela" width="100%" />
 </div>
 
 ## Elementos
 
 <div align="center">
-  <img src="./assets/languages.svg" alt="Stack de linguagens atualizada automaticamente" width="100%" />
+  <img src="./assets/languages.svg?v=1796909985" alt="Stack de linguagens atualizada automaticamente" width="100%" />
 </div>
 
 ## Transmissão
