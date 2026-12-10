@@ -8,7 +8,7 @@
 
 <br /><br />
 
-<p><!-- STATS:START --><strong>0</strong> repositórios públicos, <strong>0</strong> estrelas e <strong>1</strong> seguidor.<!-- STATS:END --></p>
+<p><!-- STATS:START --><strong>1</strong> repositório público, <strong>0</strong> estrelas e <strong>1</strong> seguidor.<!-- STATS:END --></p>
 
 </div>
 
