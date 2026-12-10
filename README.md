@@ -1,8 +1,10 @@
 <div align="center">
 
-<h1>Marcos Portela</h1>
+<a href="https://github.com/UmMcosmico">
+  <img src="./assets/header-banner-ef7c6cb8.svg" alt="Marcos Portela — Desenvolvedor Júnior" width="100%" />
+</a>
 
-<p>Desenvolvedor Júnior</p>
+<br /><br />
 
 <a href="https://github.com/UmMcosmico?tab=repositories">
   <img src="./assets/hero-galaxy-b7a00eb4.svg" alt="Galáxia de Repositórios de @ummcosmico" width="100%" />

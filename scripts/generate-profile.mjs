@@ -108,9 +108,26 @@ async function githubFetch(url) {
   return res.json();
 }
 
+async function fetchAvatarDataUri(avatarUrl) {
+  if (!avatarUrl) return null;
+  try {
+    const sep = avatarUrl.includes('?') ? '&' : '?';
+    const res = await fetch(`${avatarUrl}${sep}s=180`, {
+      headers: { 'User-Agent': 'ummcosmico-profile-generator' },
+    });
+    if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || 'image/jpeg';
+    const buf = Buffer.from(await res.arrayBuffer());
+    return `data:${contentType};base64,${buf.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
 async function collectGitHubData() {
   try {
     const user = await githubFetch(`https://api.github.com/users/${CONFIG.username}`);
+    const avatarDataUri = await fetchAvatarDataUri(user.avatar_url);
     const reposRaw = await githubFetch(
       `https://api.github.com/users/${CONFIG.username}/repos?per_page=100&sort=updated&type=owner`
     );
@@ -159,6 +176,7 @@ async function collectGitHubData() {
 
     return {
       followers: user.followers || 0,
+      avatarDataUri,
       publicRepos: repos.length,
       totalStars,
       repos,
@@ -170,6 +188,7 @@ async function collectGitHubData() {
     console.warn(`Aviso: não foi possível consultar a API do GitHub (${err.message}). Usando estado inicial.`);
     return {
       followers: 0,
+      avatarDataUri: null,
       publicRepos: 0,
       totalStars: 0,
       repos: [],
@@ -187,6 +206,111 @@ function seededRandom(seed) {
     s = (s * 16807) % 2147483647;
     return (s - 1) / 2147483646;
   };
+}
+
+function buildHeaderBannerSvg(data) {
+  const width = 840;
+  const height = 214;
+  const topLangNames = data.languages.slice(0, 4).map((l) => l.name);
+  const stackLine =
+    topLangNames.length > 0
+      ? `${CONFIG.subtitle} | ${topLangNames.join(' | ')}`
+      : CONFIG.subtitle;
+
+  const pills = (topLangNames.length > 0 ? topLangNames : ['TypeScript', 'Python', 'React'])
+    .slice(0, 4)
+    .map((label, idx) => {
+      const x = 44 + idx * 124;
+      const w = 112;
+      return `
+      <rect x="${x}" y="148" width="${w}" height="30" rx="15" fill="#0b1022" fill-opacity="0.72" stroke="#534696" stroke-opacity="0.75" stroke-width="1"/>
+      <text x="${x + w / 2}" y="167" text-anchor="middle" fill="#e6ebff" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12" font-weight="600">${escapeXml(label)}</text>`;
+    })
+    .join('\n');
+
+  const metricValue = data.totalStars > 0 ? data.totalStars : data.publicRepos;
+  const metricLabel =
+    data.totalStars > 0
+      ? data.totalStars === 1
+        ? 'ESTRELA'
+        : 'TOTAL ESTRELAS'
+      : data.publicRepos === 1
+        ? 'REPOSITÓRIO'
+        : 'REPOSITÓRIOS';
+
+  const avatarMarkup = data.avatarDataUri
+    ? `<image href="${data.avatarDataUri}" x="46" y="34" width="94" height="94" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>`
+    : `<circle cx="93" cy="81" r="47" fill="#182040"/>
+       <text x="93" y="92" text-anchor="middle" fill="#c7d2fe" font-family="'Segoe UI', sans-serif" font-size="30" font-weight="700">MP</text>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none">
+  <defs>
+    <linearGradient id="hdrOuter" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141332"/>
+      <stop offset="50%" stop-color="#1c1544"/>
+      <stop offset="100%" stop-color="#102138"/>
+    </linearGradient>
+    <linearGradient id="hdrInner" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0a0e1d"/>
+      <stop offset="55%" stop-color="#0f1229"/>
+      <stop offset="100%" stop-color="#091322"/>
+    </linearGradient>
+    <linearGradient id="hdrBorder" x1="0" y1="0" x2="${width}" y2="${height}" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6e40c9"/>
+      <stop offset="50%" stop-color="#7c83ff"/>
+      <stop offset="100%" stop-color="#20a4b3"/>
+    </linearGradient>
+    <radialGradient id="hdrGlow1" cx="22%" cy="15%" r="55%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hdrGlow2" cx="85%" cy="80%" r="55%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="hdrClip">
+      <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18"/>
+    </clipPath>
+    <clipPath id="avatarClip">
+      <circle cx="93" cy="81" r="46"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#hdrClip)">
+    <!-- Outer Aurora Frame -->
+    <rect width="${width}" height="${height}" fill="url(#hdrOuter)"/>
+    <rect width="${width}" height="${height}" fill="url(#hdrGlow1)"/>
+    <rect width="${width}" height="${height}" fill="url(#hdrGlow2)"/>
+
+    <!-- Inner Glass Card -->
+    <rect x="18" y="16" width="${width - 36}" height="${height - 32}" rx="14" fill="url(#hdrInner)" fill-opacity="0.88" stroke="#3b356e" stroke-width="1"/>
+
+    <!-- Subtle decorative orbital arc above handle -->
+    <path d="M 160 66 Q 260 36 392 70" stroke="#7c83ff" stroke-opacity="0.28" stroke-width="1.2" fill="none"/>
+
+    <!-- Circular Avatar with Cosmic Ring -->
+    <circle cx="93" cy="81" r="49" fill="none" stroke="url(#hdrBorder)" stroke-width="2.4"/>
+    ${avatarMarkup}
+
+    <!-- Identity -->
+    <text x="164" y="60" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="1.2">@${escapeXml(CONFIG.username)}</text>
+    <text x="164" y="102" fill="#eef2ff" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="38" font-weight="800" letter-spacing="-0.6">${escapeXml(CONFIG.displayName)}</text>
+    <text x="164" y="126" fill="#a5b4fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13.5" font-weight="500">${escapeXml(truncate(stackLine, 68))}</text>
+
+    <!-- Tech Pills -->
+    ${pills}
+
+    <!-- Right Metric Highlight -->
+    <text x="720" y="96" text-anchor="middle" fill="#67e8f9" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="36" font-weight="800">${metricValue}</text>
+    <circle cx="748" cy="84" r="3.5" fill="#7c83ff"/>
+    <text x="724" y="116" text-anchor="middle" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="700" letter-spacing="1.6">${metricLabel}</text>
+
+    <text x="${width - 26}" y="${height - 8}" text-anchor="end" fill="#4b5675" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="9.5">auto-sync · github actions</text>
+  </g>
+
+  <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="18" stroke="url(#hdrBorder)" stroke-opacity="0.7" stroke-width="1.3"/>
+</svg>
+`;
 }
 
 function buildHeroGalaxySvg(data) {
@@ -599,6 +723,10 @@ function updateReadme(data, generatedFiles) {
       `<!-- PROJECTS:START -->\n${projectsHtml}\n  <!-- PROJECTS:END -->`
     );
     updated = updated.replace(
+      /\.\/assets\/header-banner(?:-[a-f0-9]+)?\.svg(?:\?v=\d+)?/g,
+      `./assets/${generatedFiles.header}`
+    );
+    updated = updated.replace(
       /\.\/assets\/hero-galaxy(?:-[a-f0-9]+)?\.svg(?:\?v=\d+)?/g,
       `./assets/${generatedFiles.hero}`
     );
@@ -619,6 +747,7 @@ async function main() {
   // Remove SVGs dinâmicos antigos para evitar acúmulo e garantir cache-bust real por nome de arquivo
   for (const existing of fs.readdirSync(assetsDir)) {
     if (
+      /^header-banner(?:-[a-f0-9]+)?\.svg$/.test(existing) ||
       /^hero-galaxy(?:-[a-f0-9]+)?\.svg$/.test(existing) ||
       /^languages(?:-[a-f0-9]+)?\.svg$/.test(existing) ||
       /^project-.*\.svg$/.test(existing) ||
@@ -627,6 +756,10 @@ async function main() {
       fs.unlinkSync(path.join(assetsDir, existing));
     }
   }
+
+  const headerSvg = buildHeaderBannerSvg(data);
+  const headerFile = `header-banner-${shortHash(headerSvg)}.svg`;
+  fs.writeFileSync(path.join(assetsDir, headerFile), headerSvg, 'utf8');
 
   const heroSvg = buildHeroGalaxySvg(data);
   const heroFile = `hero-galaxy-${shortHash(heroSvg)}.svg`;
@@ -694,6 +827,7 @@ async function main() {
   );
 
   updateReadme(data, {
+    header: headerFile,
     hero: heroFile,
     languages: languagesFile,
     projects: generatedProjects,
