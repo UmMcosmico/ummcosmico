@@ -205,8 +205,14 @@ function buildHeroGalaxySvg(data) {
     bgStars.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#c9d6ff" opacity="${op}"/>`);
   }
 
+  // Dynamic arm colors based on top languages
+  const armColors = [
+    data.languages[0] ? (LANG_COLORS[data.languages[0].name] || DEFAULT_LANG_GRADIENT)[0] : '#7c83ff',
+    data.languages[1] ? (LANG_COLORS[data.languages[1].name] || DEFAULT_LANG_GRADIENT)[0] : '#56d4dd',
+  ];
+
   // Spiral galaxy stardust in circular local coords around (0, 0)
-  // Wrapped in translate(cx, cy) scale(1, 0.62) + continuous SMIL rotation so it orbits cleanly in perspective
+  // Wrapped in translate(cx, cy) scale(1, 0.62) + continuous CSS rotation so it orbits cleanly in perspective
   const spiralDots = [];
   for (let arm = 0; arm < 2; arm++) {
     const armOffset = arm * Math.PI;
@@ -218,7 +224,7 @@ function buildHeroGalaxySvg(data) {
       const x = Math.cos(angle) * (radius + spread);
       const y = Math.sin(angle) * (radius + spread);
       const r = (rand() * 1.4 + 0.5).toFixed(2);
-      const color = arm === 0 ? '#7c83ff' : '#56d4dd';
+      const color = armColors[arm];
       const op = ((1 - t * 0.62) * (rand() * 0.65 + 0.25)).toFixed(2);
       spiralDots.push(
         `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${color}" opacity="${op}"/>`
@@ -226,21 +232,54 @@ function buildHeroGalaxySvg(data) {
     }
   }
 
-  // Real repository stars plotted along the spiral arms in local circular coords
-  const repoStars = data.repos.slice(0, 24).map((repo, idx) => {
-    const armOffset = (idx % 2) * Math.PI;
-    const t = (idx + 1) / (Math.min(data.repos.length, 24) + 1);
-    const angle = armOffset + t * Math.PI * 2.8;
-    const radius = 30 + t * 125;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    const size = Math.min(5.2, 2.2 + Math.log2((repo.stargazers_count || 0) + 1) * 1.1);
+  // Real repository stars in upright screen coords with readable project name + stars next to each star
+  const starSlots = [
+    { dx: 54, dy: 24, side: 'right' },
+    { dx: -52, dy: -22, side: 'left' },
+    { dx: 82, dy: -42, side: 'right' },
+    { dx: -84, dy: 38, side: 'left' },
+    { dx: 42, dy: 68, side: 'right' },
+    { dx: -44, dy: -66, side: 'left' },
+  ];
+
+  const repoStars = data.featuredRepos.slice(0, 6).map((repo, idx) => {
+    const slot = starSlots[idx % starSlots.length];
+    const x = cx + slot.dx;
+    const y = cy + slot.dy;
+    const size = Math.min(5.2, 3.0 + Math.log2((repo.stargazers_count || 0) + 1) * 1.1);
     const [c1] = LANG_COLORS[repo.language] || DEFAULT_LANG_GRADIENT;
+    const isRight = slot.side === 'right';
+    const textX = isRight ? x + 11 : x - 11;
+    const anchor = isRight ? 'start' : 'end';
+    const shortName = truncate(repo.name, 22);
+    const starsCount = repo.stargazers_count || 0;
+
     return `
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(size * 2.2).toFixed(1)}" fill="${c1}" opacity="0.22"/>
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${size.toFixed(1)}" fill="#ffffff"/>
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(size * 0.7).toFixed(1)}" fill="${c1}"/>`;
+    <g>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(size * 2.6).toFixed(1)}" fill="${c1}" opacity="0.28" class="core-pulse"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${size.toFixed(1)}" fill="${c1}" stroke="#ffffff" stroke-width="1"/>
+      <text x="${textX.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anchor}" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12" font-weight="600">${escapeXml(shortName)} <tspan fill="#818cf8" font-weight="500">★ ${starsCount}</tspan></text>
+    </g>`;
   });
+
+  // Dynamic BRAÇOS legend showing real languages when available
+  const legendItems =
+    data.languages.length > 0
+      ? data.languages.slice(0, 4).map((lang, i) => {
+          const y = 248 + i * 21;
+          const [c1] = LANG_COLORS[lang.name] || DEFAULT_LANG_GRADIENT;
+          return `
+    <circle cx="44" cy="${y - 4}" r="4" fill="${c1}"/>
+    <text x="56" y="${y}" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12">${escapeXml(lang.name)}</text>
+    <text x="176" y="${y}" text-anchor="end" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5">${lang.percent}%</text>`;
+        })
+      : [
+          `
+    <circle cx="44" cy="244" r="4" fill="#7c83ff"/>
+    <text x="56" y="248" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.5">Código</text>
+    <circle cx="44" cy="268" r="4" fill="#56d4dd"/>
+    <text x="56" y="272" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.5">Open source</text>`,
+        ];
 
   const starLabel = data.totalStars === 1 ? 'estrela' : 'estrelas';
   const repoLabel = data.publicRepos === 1 ? 'repositório' : 'repositórios';
@@ -304,7 +343,6 @@ function buildHeroGalaxySvg(data) {
     <g transform="translate(${cx}, ${cy}) scale(1, 0.62)">
       <g class="galaxy-spin">
         ${spiralDots.join('\n        ')}
-        ${repoStars.join('\n        ')}
       </g>
     </g>
 
@@ -314,6 +352,9 @@ function buildHeroGalaxySvg(data) {
     <circle cx="${cx}" cy="${cy}" r="52" fill="url(#coreGlow)" class="core-pulse"/>
     <circle cx="${cx}" cy="${cy}" r="4.5" fill="#ffffff"/>
 
+    <!-- Labeled Repository Stars -->
+    ${repoStars.join('\n    ')}
+
     <!-- Left Content -->
     <text x="38" y="54" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="2.2">GALÁXIA DE REPOSITÓRIOS</text>
     <text x="38" y="90" fill="#f0f6fc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="30" font-weight="700">@${escapeXml(CONFIG.username)}</text>
@@ -322,10 +363,7 @@ function buildHeroGalaxySvg(data) {
 
     <!-- Legend -->
     <text x="38" y="226" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10.5" font-weight="600" letter-spacing="1.8">BRAÇOS</text>
-    <circle cx="44" cy="248" r="4" fill="#7c83ff"/>
-    <text x="56" y="252" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.5">Código</text>
-    <circle cx="44" cy="272" r="4" fill="#56d4dd"/>
-    <text x="56" y="276" fill="#d2d9e8" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12.5">Open source</text>
+    ${legendItems.join('\n    ')}
 
     <text x="${width - 22}" y="${height - 16}" text-anchor="end" fill="#4b5675" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="10">auto-sync · github actions</text>
   </g>
