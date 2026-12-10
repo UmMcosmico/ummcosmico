@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/UmMcosmico">
-  <img src="./assets/header-banner-ef7c6cb8.svg" alt="Marcos Portela — Desenvolvedor Júnior" width="100%" />
+  <img src="./assets/header-banner-ef7c6cb8.svg" alt="Marcos Portela" width="100%" />
 </a>
 
 <br /><br />
