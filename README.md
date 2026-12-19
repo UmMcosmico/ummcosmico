@@ -32,10 +32,10 @@
     <img src="./assets/project-challenge-wtc-91a12bb1.svg" alt="challenge-wtc" width="49%" />
   </a>
   <a href="https://github.com/UmMcosmico/fintrack-dashboard">
-    <img src="./assets/project-fintrack-dashboard-4b7d1a5c.svg" alt="fintrack-dashboard" width="49%" />
+    <img src="./assets/project-fintrack-dashboard-37540dfa.svg" alt="fintrack-dashboard" width="49%" />
   </a>
   <a href="https://github.com/UmMcosmico/Organizador-Arquivos-CLI">
-    <img src="./assets/project-organizador-arquivos-cli-8b6199ec.svg" alt="Organizador-Arquivos-CLI" width="49%" />
+    <img src="./assets/project-organizador-arquivos-cli-bbf78440.svg" alt="Organizador-Arquivos-CLI" width="49%" />
   </a>
   <!-- PROJECTS:END -->
 </div>
