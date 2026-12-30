@@ -29,7 +29,7 @@
 <div align="center">
   <!-- PROJECTS:START -->
   <a href="https://github.com/bellacarmobrito/challenge-wtc">
-    <img src="./assets/project-challenge-wtc-91a12bb1.svg" alt="challenge-wtc" width="49%" />
+    <img src="./assets/project-challenge-wtc-b1ab057b.svg" alt="challenge-wtc" width="49%" />
   </a>
   <a href="https://github.com/UmMcosmico/fintrack-dashboard">
     <img src="./assets/project-fintrack-dashboard-cc1362bc.svg" alt="fintrack-dashboard" width="49%" />
