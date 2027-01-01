@@ -35,7 +35,7 @@
     <img src="./assets/project-fintrack-dashboard-1952109e.svg" alt="fintrack-dashboard" width="49%" />
   </a>
   <a href="https://github.com/UmMcosmico/Organizador-Arquivos-CLI">
-    <img src="./assets/project-organizador-arquivos-cli-8c1e386d.svg" alt="Organizador-Arquivos-CLI" width="49%" />
+    <img src="./assets/project-organizador-arquivos-cli-837e9dbb.svg" alt="Organizador-Arquivos-CLI" width="49%" />
   </a>
   <!-- PROJECTS:END -->
 </div>
